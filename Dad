@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Dad</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Great+Vibes&display=swap');
+
+        :root {
+            --gold: #FFD700;
+            --dark-gold: #B8860B;
+            --box-color: #0a0a0a;
+            --ribbon: #FFD700;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #000000 100%);
+            overflow: hidden;
+            font-family: 'Cinzel', serif;
+            perspective: 1000px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- Stars Background --- */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* --- 3D Box Container --- */
+        .scene {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            transform-style: preserve-3d;
+            transform: rotateX(-20deg) rotateY(30deg);
+            transition: transform 1s ease;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .scene:hover {
+            transform: rotateX(-20deg) rotateY(30deg) scale(1.05);
+        }
+
+        .box {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: all 1s ease-in-out;
+        }
+
+        /* --- Box Faces --- */
+        .face {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, #222, #111);
+            border: 2px solid var(--dark-gold);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            backface-visibility: visible;
+        }
+
+        .face::before { /* Ribbon Vertical */
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 100%;
+            background: linear-gradient(to right, var(--dark-gold), var(--gold), var(--dark-gold));
+        }
+
+        .face::after { /* Ribbon Horizontal */
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 30px;
+            background: linear-gradient(to bottom, var(--dark-gold), var(--gold), var(--dark-gold));
+        }
+
+        .front  { transform: translateZ(100px); }
+        .back   { transform: rotateY(180deg) translateZ(100px); }
+        .right  { transform: rotateY(90deg) translateZ(100px); }
+        .left   { transform: rotateY(-90deg) translateZ(100px); }
+        .bottom { transform: rotateX(-90deg) translateZ(100px); }
+        .top    { 
+            transform: rotateX(90deg) translateZ(100px); 
+            background: #1a1a1a;
+            transform-origin: top center;
+            transition: transform 1s ease-in-out, opacity 0.5s;
+        }
+
+        /* --- Interaction State: OPEN --- */
+        .scene.open {
+            transform: rotateX(0deg) rotateY(0deg) translateY(100px);
+            cursor: default;
+        }
+
+        .scene.open .box .top {
+            transform: rotateX(220deg) translateZ(100px);
+            opacity: 0;
+        }
+        
+        .scene.open .box .front { transform: translateZ(100px) rotateX(-90deg); transform-origin: bottom; transition-delay: 0.2s; opacity: 0; }
+        .scene.open .box .back { transform: rotateY(180deg) translateZ(100px) rotateX(-90deg); transform-origin: bottom; transition-delay: 0.2s; opacity: 0; }
+        .scene.open .box .right { transform: rotateY(90deg) translateZ(100px) rotateX(-90deg); transform-origin: bottom; transition-delay: 0.2s; opacity: 0; }
+        .scene.open .box .left { transform: rotateY(-90deg) translateZ(100px) rotateX(-90deg); transform-origin: bottom; transition-delay: 0.2s; opacity: 0; }
+
+        /* --- Hidden Message Card --- */
+        .card-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 300px;
+            text-align: center;
+            color: var(--gold);
+            z-index: 100;
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .scene.open ~ .card-content {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+            top: 40%;
+            pointer-events: auto;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            margin: 0;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+            letter-spacing: 2px;
+        }
+
+        p {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2rem;
+            color: #fff;
+            margin-top: 10px;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+        }
+
+        .click-hint {
+            position: absolute;
+            bottom: -50px;
+            width: 100%;
+            text-align: center;
+            color: white;
+            font-size: 1rem;
+            opacity: 0.7;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-10px);}
+            60% {transform: translateY(-5px);}
+        }
+
+        /* --- Canvas for Fireworks --- */
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 50;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stars" id="stars"></div>
+
+    <div class="scene" id="giftBox">
+        <div class="box">
+            <div class="face front"></div>
+            <div class="face back"></div>
+            <div class="face right"></div>
+            <div class="face left"></div>
+            <div class="face top"></div>
+            <div class="face bottom"></div>
+        </div>
+        <div class="click-hint">Click to Open</div>
+    </div>
+
+    <div class="card-content">
+        <h1>Happy Birthday<br>Dad</h1>
+        <p>To the man who taught me everything.</p>
+        <p>You are a legend.</p>
+    </div>
+
+    <canvas id="fireworks"></canvas>
+
+    <script>
+        // --- 1. Star Field Generator ---
+        const starsContainer = document.getElementById('stars');
+        for(let i=0; i<150; i++) {
+            const star = document.createElement('div');
+            star.style.position = 'absolute';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.width = Math.random() * 3 + 'px';
+            star.style.height = star.style.width;
+            star.style.background = 'white';
+            star.style.borderRadius = '50%';
+            star.style.opacity = Math.random();
+            star.style.animation = `twinkle ${Math.random() * 3 + 2}s infinite`;
+            starsContainer.appendChild(star);
+        }
+
+        // --- 2. Interaction Logic ---
+        const box = document.getElementById('giftBox');
+        let isOpen = false;
+
+        box.addEventListener('click', () => {
+            if (!isOpen) {
+                isOpen = true;
+                box.classList.add('open');
+                document.querySelector('.click-hint').style.display = 'none';
+                
+                // Launch fireworks sequence
+                launchFireworks();
+            }
+        });
+
+        // --- 3. Fireworks Engine ---
+        const canvas = document.getElementById('fireworks');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+
+        function Resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', Resize);
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 4 + 1;
+                this.vx = Math.cos(angle) * velocity;
+                this.vy = Math.sin(angle) * velocity;
+                this.life = 100;
+                this.alpha = 1;
+                this.gravity = 0.05;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += this.gravity;
+                this.life--;
+                this.alpha -= 0.01;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function createExplosion(x, y) {
+            const colors = ['#FFD700', '#FF4500', '#FFFFFF', '#00BFFF', '#32CD32'];
+            for (let i = 0; i < 60; i++) {
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, index) => {
+                p.update();
+                p.draw();
+                if (p.life <= 0) particles.splice(index, 1);
+            });
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+
+        function launchFireworks() {
+            let count = 0;
+            const interval = setInterval(() => {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height * 0.5; // Top half only
+                createExplosion(x, y);
+                count++;
+                if (count > 15) clearInterval(interval); // Stop auto-fireworks after a bit
+            }, 300);
+
+            // Initial big explosion center
+            setTimeout(() => createExplosion(canvas.width / 2, canvas.height / 2), 500);
+        }
+    </script>
+</body>
+</html>
